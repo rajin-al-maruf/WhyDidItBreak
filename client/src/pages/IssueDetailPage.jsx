@@ -4,6 +4,7 @@ import { getIssueDetails } from '../api/projectApi';
 import StackTraceViewer from '../components/issues/StackTraceViewer';
 import IssueContextCard from '../components/issues/IssueContextCard';
 import { ArrowLeftIcon, AlertCircleIcon, ActivityIcon } from '../components/common/Icons';
+import SourceCodeViewer from '../components/issues/SourceCodeViewer';
 
 const IssueDetailPage = () => {
   const { id: projectId, issueId } = useParams();
@@ -98,6 +99,8 @@ const IssueDetailPage = () => {
 {/* StackTrace + Context */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             <div className="lg:col-span-2 space-y-6">
+              <SourceCodeViewer projectId={projectId} issueId={issueId} />
+              
               <StackTraceViewer stack={latestEvent?.stack} />
 
               {recentEvents.length > 1 && (

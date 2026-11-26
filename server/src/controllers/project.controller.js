@@ -1,6 +1,7 @@
 const Project = require('../models/project.model');
 const mongoose = require('mongoose');
 const crypto = require('node:crypto');
+const { validateRepo } = require('../services/github.service');
 
 const createProject = async (req, res) => {
   try {
@@ -189,4 +190,70 @@ const rotateIngestionKey = async (req, res) => {
   }
 };
 
-module.exports = { createProject, getProjects, getProject, updateProject, deleteProject, getIngestionKey, rotateIngestionKey };
+//fr8
+const updateProjectGithub = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { repo, branch, token, enabled } = req.body;
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID.' });
+    }
+
+    const project = await Project.findOne({ _id: id, owner: req.user._id }).select('+github.token');
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found.' });
+    }
+
+    if (enabled === false || (repo !== undefined && !repo.trim())) {
+      project.github = {
+        repo: '',
+        branch: 'main',
+        token: '',
+        enabled: false,
+      };
+      await project.save();
+      return res.status(200).json({
+        success: true,
+        message: 'GitHub integration disconnected.',
+        github: { repo: '', branch: 'main', enabled: false },
+      });
+    }
+
+    const effectiveToken = token !== undefined ? token.trim() : (project.github?.token || '');
+    const effectiveRepo = (repo || project.github?.repo || '').trim();
+
+    if (!effectiveRepo) {
+      return res.status(400).json({ success: false, message: 'Repository name is required.' });
+    }
+
+    const validation = await validateRepo(effectiveRepo, effectiveToken || null);
+
+    project.github = {
+      repo: validation.repo,
+      branch: (branch && branch.trim()) || validation.defaultBranch || 'main',
+      token: effectiveToken,
+      enabled: true,
+    };
+
+    await project.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'GitHub repository linked successfully!',
+      github: {
+        repo: project.github.repo,
+        branch: project.github.branch,
+        enabled: project.github.enabled,
+        isPrivate: validation.isPrivate,
+      },
+    });
+  } catch (error) {
+    return res.status(400).json({
+      success: false,
+      message: error.message || 'Failed to update GitHub configuration.',
+    });
+  }
+};
+
+module.exports = { createProject, getProjects, getProject, updateProject, deleteProject, getIngestionKey, rotateIngestionKey, updateProjectGithub };

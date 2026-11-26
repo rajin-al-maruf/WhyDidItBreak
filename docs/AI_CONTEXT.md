@@ -155,8 +155,13 @@ Adjust to course milestones and actual progress.
   sticky Navbar with account popover, AppLayout, and polished responsive states).
 - Verified with zero ESLint errors and production Vite build success.
 - Module 1 frontend is complete and ready.
-- Module 2 (FR-05 error ingestion, FR-06 grouping, FR-07 details, FR-08 GitHub)
-  remains pending.
+- Module 2 (FR-05 error ingestion, FR-06 grouping, FR-07 details, FR-08 GitHub):
+  - FR-05: Validated error ingestion endpoint (/api/events) with payload validation, rate-limiting considerations, and ErrorEvent persistence.
+  - FR-06: Deterministic SHA-256 fingerprinting utility and atomic Issue grouping with compound index ({ project: 1, fingerprint: 1 }).
+  - FR-07: Issue list view with search filter, ProjectHeader tab bar, IssueDetailPage with StackTraceViewer (copy support) and IssueContextCard.
+  - FR-08: GitHub integration with fine-grained / PAT support, live repo validation, file snippet extraction around crash lines, and commit blame lookup.
+- Module 2 is 100% complete and verified live.
+- Module 3 (FR-09 release context, FR-10 AI root-cause analysis, FR-11 fix suggestions, FR-12 analytics dashboard) remains pending.
 
 ### Git foundation verification
 From the project root, run `git rev-parse --show-toplevel` and `git symbolic-ref --short HEAD`; expect this repository path and `main`.

@@ -15,13 +15,33 @@ const projectSchema = new mongoose.Schema(
       index: true,
     },
     ingestionKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+      select: false,
+    },
+    github: {
+      repo: {
         type: String,
-        unique: true,
-        sparse: true,
+        trim: true,
+        default: '',
+      },
+      branch: {
+        type: String,
+        trim: true,
+        default: 'main',
+      },
+      token: {
+        type: String,
+        trim: true,
         select: false,
+      },
+      enabled: {
+        type: Boolean,
+        default: false,
+      },
     },
   },
-  
   { timestamps: true }
 );
 
