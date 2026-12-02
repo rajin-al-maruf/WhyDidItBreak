@@ -6,6 +6,7 @@ import Modal from '../components/common/Modal.jsx';
 import {ArrowLeftIcon, KeyIcon, CopyIcon, CheckIcon, EyeIcon, EyeOffIcon, RefreshCwIcon, TrashIcon, AlertCircleIcon, CheckCircleIcon, Loader2Icon} from '../components/common/Icons';
 import ProjectHeader from '../components/project/ProjectHeader';
 import GithubIntegration from '../components/project/GithubIntegration';
+import DeploymentsSection from '../components/project/DeploymentsSection';
 
 const ProjectSettingsPage = () => {
   const { id } = useParams();
@@ -359,6 +360,7 @@ const ProjectSettingsPage = () => {
           </div>
 
           <GithubIntegration key={project?.github?.repo || 'empty'} project={project} onUpdate={setProject} />
+          <DeploymentsSection projectId={id} />
 
           {/* Section 3: SDK Integration Guide (FR-04) */}
           <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-6 backdrop-blur-xl">

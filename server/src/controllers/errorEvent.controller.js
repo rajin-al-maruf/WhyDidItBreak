@@ -5,15 +5,7 @@ const { generateFingerprint } = require("../utils/fingerprint");
 
 const ingestErrorEvent = async (req, res) => {
   try {
-    const {
-      ingestionKey,
-      message,
-      stack,
-      timestamp,
-      environment,
-      url,
-      browser,
-    } = req.body;
+    const { ingestionKey, message, stack, timestamp, environment, release, url, browser } = req.body;
 
     if (typeof ingestionKey !== "string" || !ingestionKey.trim()) {
       return res.status(400).json({
@@ -62,8 +54,8 @@ const ingestErrorEvent = async (req, res) => {
       message: message.trim(),
       stack: typeof stack === "string" ? stack.trim() : undefined,
       timestamp: timestamp ? new Date(timestamp) : new Date(),
-      environment:
-        typeof environment === "string" ? environment.trim() : "development",
+      environment: typeof environment === "string" ? environment.trim() : "development",
+      release: typeof release === "string" && release.trim() ? release.trim().slice(0, 100) : undefined,
       url: typeof url === "string" ? url.trim() : undefined,
       browser: typeof browser === "string" ? browser.trim() : undefined,
     });

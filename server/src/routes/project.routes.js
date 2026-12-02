@@ -1,6 +1,7 @@
 const express = require('express');
 const { createProject, getProjects, getProject, updateProject, deleteProject, getIngestionKey, rotateIngestionKey, updateProjectGithub} = require('../controllers/project.controller');
 const { getProjectIssues, getIssueDetails , getIssueSourceCode} = require('../controllers/issue.controller');
+const { createDeployment, getProjectDeployments } = require('../controllers/deployment.controller');
 const authMiddleware = require('../middleware/auth.middleware');
 
 const router = express.Router();
@@ -21,5 +22,9 @@ router.get('/:projectId/issues/:issueId', authMiddleware, getIssueDetails);
 //fr8
 router.put('/:id/github', authMiddleware, updateProjectGithub);
 router.get('/:projectId/issues/:issueId/source', authMiddleware, getIssueSourceCode);
+
+//fr9
+router.post('/:id/deployments', authMiddleware, createDeployment);
+router.get('/:id/deployments', authMiddleware, getProjectDeployments);
 
 module.exports = router;

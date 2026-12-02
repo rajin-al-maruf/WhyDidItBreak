@@ -34,6 +34,11 @@ const errorEventSchema = new mongoose.Schema(
       trim: true,
       maxlength: 50,
     },
+    release: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
     url: {
       type: String,
       trim: true,

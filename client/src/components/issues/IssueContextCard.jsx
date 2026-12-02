@@ -1,4 +1,4 @@
-const IssueContextCard = ({ issue, event }) => {
+const IssueContextCard = ({ issue, event, deployments = [] }) => {
   if (!issue) return null;
 
   return (
@@ -58,6 +58,13 @@ const IssueContextCard = ({ issue, event }) => {
           </div>
 
           <div>
+            <span className="text-zinc-500 block text-[11px]">Event Release</span>
+            <span className="mt-1 inline-block rounded-md bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 font-mono text-[11px] text-purple-300">
+              {event.release || 'No release'}
+            </span>
+          </div>
+
+          <div>
             <span className="text-zinc-500 block text-[11px]">URL</span>
             <p className="mt-1 break-all font-mono text-[11px] text-zinc-300 bg-zinc-950/40 p-2 rounded-lg border border-white/[0.04]">
               {event.url || 'Not provided'}
@@ -72,6 +79,34 @@ const IssueContextCard = ({ issue, event }) => {
           </div>
         </div>
       )}
+
+       {deployments.length > 0 && (
+          <div className="space-y-2.5 text-xs border-t border-white/[0.06] pt-4">
+            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Recent Deployments
+            </h4>
+            <div className="space-y-2">
+              {deployments.map((dep) => (
+                <div
+                  key={dep._id}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-zinc-950/40 border border-white/[0.04] px-2.5 py-2"
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-mono text-[11px] font-semibold text-purple-300 truncate">
+                      {dep.release}
+                    </span>
+                    <span className="text-[10px] text-zinc-500 font-mono">
+                      ({dep.environment})
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-zinc-500 shrink-0">
+                    {new Date(dep.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
     </div>
   );
 };

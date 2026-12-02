@@ -1,6 +1,7 @@
 const Issue = require('../models/issue.model');
 const Project = require('../models/project.model');
 const ErrorEvent = require('../models/errorEvent.model');
+const Deployment = require('../models/deployment.model');
 const mongoose = require('mongoose');
 const { parseStackFrame, fetchFileSnippet, fetchRecentCommits } = require('../services/github.service');
 
@@ -70,14 +71,15 @@ const getIssueDetails = async (req, res) => {
     }
 
     const latestEvent = await ErrorEvent.findOne({issue: issueId}).sort({ timestamp: -1 });
-
     const recentEvents = await ErrorEvent.find({ issue: issueId}).sort({ timestamp: -1 }).limit(10)
+    const recentDeployments = await Deployment.find({ project: projectId }).sort({ createdAt: -1 }).limit(3);
 
     return res.status(200).json({
       success: true,
       issue,
       latestEvent,
       recentEvents,
+      recentDeployments,
     });
   } catch (error) {
     console.error('Failed to get issue details:', error);

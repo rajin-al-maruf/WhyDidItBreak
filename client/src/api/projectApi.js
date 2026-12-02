@@ -54,4 +54,15 @@ const getIssueSourceCode = async (projectId, issueId) => {
   return response.data;
 };
 
-export { getProjects, createProject, getProject, updateProject, deleteProject, getIngestionKey, rotateIngestionKey, getProjectIssues, getIssueDetails, updateProjectGithub, getIssueSourceCode };
+const createDeployment = async (projectId, deploymentData) => {
+  const response = await axiosInstance.post(`/projects/${projectId}/deployments`, deploymentData);
+  return response.data;
+};
+
+const getProjectDeployments = async (projectId) => {
+  const response = await axiosInstance.get(`/projects/${projectId}/deployments`);
+  return response.data;
+};
+
+export { getProjects, createProject, getProject, updateProject, deleteProject, getIngestionKey, 
+  rotateIngestionKey, getProjectIssues, getIssueDetails, updateProjectGithub, getIssueSourceCode, createDeployment, getProjectDeployments };

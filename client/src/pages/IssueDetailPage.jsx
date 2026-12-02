@@ -14,6 +14,7 @@ const IssueDetailPage = () => {
   const [recentEvents, setRecentEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [recentDeployments, setRecentDeployments] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -28,6 +29,7 @@ const IssueDetailPage = () => {
           setIssue(data.issue);
           setLatestEvent(data.latestEvent);
           setRecentEvents(data.recentEvents || []);
+          setRecentDeployments(data.recentDeployments || []);
         }
       } catch (err) {
         if (active) {
@@ -131,7 +133,7 @@ const IssueDetailPage = () => {
             </div>
 
             <div className="lg:col-span-1">
-              <IssueContextCard issue={issue} event={latestEvent} />
+              <IssueContextCard issue={issue} event={latestEvent} deployments={recentDeployments} />
             </div>
           </div>
         </div>

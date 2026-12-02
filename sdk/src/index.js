@@ -15,6 +15,7 @@ export function init(options = {}) {
     ingestionKey: options.ingestionKey.trim(),
     endpoint: options.endpoint.trim(),
     environment: typeof options.environment === 'string' ? options.environment : 'development',
+    release: typeof options.release === 'string' && options.release.trim() ? options.release.trim().slice(0, 100) : undefined,
     captureStack: options.captureStack === true,
     captureUrl: options.captureUrl === true,
     captureBrowser: options.captureBrowser === true,
@@ -30,6 +31,10 @@ export function init(options = {}) {
         timestamp: new Date().toISOString(),
         environment: config?.environment || 'development',
       };
+
+      if (config?.release) {
+        report.release = config.release;
+      }
 
       if (config?.captureStack && typeof error?.stack === 'string') {
         report.stack = redactText(error.stack).slice(0, 2000);
@@ -118,6 +123,7 @@ export async function sendReport(report) {
       message: report.message,
       timestamp: report.timestamp,
       environment: report.environment,
+      release: report.release,
       stack: report.stack,
       url: report.url,
       browser: report.browser,
