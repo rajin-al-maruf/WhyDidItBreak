@@ -161,7 +161,10 @@ Adjust to course milestones and actual progress.
   - FR-07: Issue list view with search filter, ProjectHeader tab bar, IssueDetailPage with StackTraceViewer (copy support) and IssueContextCard.
   - FR-08: GitHub integration with fine-grained / PAT support, live repo validation, file snippet extraction around crash lines, and commit blame lookup.
 - Module 2 is 100% complete and verified live.
-- Module 3 (FR-09 release context, FR-10 AI root-cause analysis, FR-11 fix suggestions, FR-12 analytics dashboard) remains pending.
+- Module 3 (FR-09 release context, FR-10 AI root-cause analysis, FR-11 fix suggestions, FR-12 analytics dashboard):
+  - FR-09: Deployment model, optional SDK `release` tag, deployment recording/listing endpoints, Settings Releases UI, and `IssueContextCard` release/deployment display.
+  - FR-10: `Analysis` model, minimized context builder (`ai.service.js` supporting Groq/Gemini), `/analysis` & `/analyze` endpoints, and `AiAnalysisCard` with confidence, evidence pills, and uncertainty/missing-evidence display.
+  - FR-11 (teammate scope) and FR-12 (Developer Dashboard & Analytics) remain pending.
 
 ### Git foundation verification
 From the project root, run `git rev-parse --show-toplevel` and `git symbolic-ref --short HEAD`; expect this repository path and `main`.

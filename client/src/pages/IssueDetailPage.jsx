@@ -5,6 +5,7 @@ import StackTraceViewer from '../components/issues/StackTraceViewer';
 import IssueContextCard from '../components/issues/IssueContextCard';
 import { ArrowLeftIcon, AlertCircleIcon, ActivityIcon } from '../components/common/Icons';
 import SourceCodeViewer from '../components/issues/SourceCodeViewer';
+import AiAnalysisCard from '../components/issues/AiAnalysisCard';
 
 const IssueDetailPage = () => {
   const { id: projectId, issueId } = useParams();
@@ -76,8 +77,8 @@ const IssueDetailPage = () => {
         <div className="space-y-6 animate-pulse">
           <div className="h-10 w-2/3 bg-zinc-800 rounded-xl" />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 h-72 rounded-2xl bg-zinc-900/40 border border-white/[0.06]" />
-            <div className="h-72 rounded-2xl bg-zinc-900/40 border border-white/[0.06]" />
+            <div className="lg:col-span-2 h-72 rounded-2xl bg-zinc-900/40 border border-white/6" />
+            <div className="h-72 rounded-2xl bg-zinc-900/40 border border-white/6" />
           </div>
         </div>
       )}
@@ -85,15 +86,15 @@ const IssueDetailPage = () => {
 {/* Main Issue Content */}
       {!loading && !error && issue && (
         <div className="space-y-6">
-          <div className="border-b border-white/[0.06] pb-6">
+          <div className="border-b border-white/6 pb-6">
             <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 mb-2">
               <span className="text-purple-400 font-semibold">ISSUE</span>
               <span>•</span>
               <span>ID: {issue._id}</span>
               <span>•</span>
-              <span className="truncate max-w-[200px]">Fingerprint: {issue.fingerprint.slice(0, 12)}...</span>
+              <span className="truncate max-w-50">Fingerprint: {issue.fingerprint.slice(0, 12)}...</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white break-words">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white wrap-break-word">
               {issue.title}
             </h1>
           </div>
@@ -101,12 +102,14 @@ const IssueDetailPage = () => {
 {/* StackTrace + Context */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             <div className="lg:col-span-2 space-y-6">
+              <AiAnalysisCard projectId={projectId} issueId={issueId} />
+              
               <SourceCodeViewer projectId={projectId} issueId={issueId} />
               
               <StackTraceViewer stack={latestEvent?.stack} />
 
               {recentEvents.length > 1 && (
-                <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/40 p-5 backdrop-blur-xl">
+                <div className="rounded-2xl border border-white/8 bg-zinc-900/40 p-5 backdrop-blur-xl">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">
                     Recent Event History ({recentEvents.length})
                   </h3>
@@ -114,7 +117,7 @@ const IssueDetailPage = () => {
                     {recentEvents.map((evt, idx) => (
                       <div
                         key={evt._id || idx}
-                        className="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-zinc-950/40 border border-white/[0.04]"
+                        className="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-zinc-950/40 border border-white/4"
                       >
                         <div className="flex items-center gap-2">
                           <ActivityIcon className="h-3.5 w-3.5 text-zinc-500" />
