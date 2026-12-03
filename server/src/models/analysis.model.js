@@ -39,10 +39,23 @@ const analysisSchema = new mongoose.Schema(
       hasCommits: { type: Boolean, default: false },
       hasDeployments: { type: Boolean, default: false },
     },
+    fixExplanation: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    suggestedCode: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    fixGeneratedAt: {
+      type: Date,
+    },
     model: {
       type: String,
       trim: true,
-      default: 'gemini-3.8-flash',
+      default: 'openai/gpt-oss-20b',
     },
     generatedAt: {
       type: Date,

@@ -164,7 +164,8 @@ Adjust to course milestones and actual progress.
 - Module 3 (FR-09 release context, FR-10 AI root-cause analysis, FR-11 fix suggestions, FR-12 analytics dashboard):
   - FR-09: Deployment model, optional SDK `release` tag, deployment recording/listing endpoints, Settings Releases UI, and `IssueContextCard` release/deployment display.
   - FR-10: `Analysis` model, minimized context builder (`ai.service.js` supporting Groq/Gemini), `/analysis` & `/analyze` endpoints, and `AiAnalysisCard` with confidence, evidence pills, and uncertainty/missing-evidence display.
-  - FR-11 (teammate scope) and FR-12 (Developer Dashboard & Analytics) remain pending.
+  - FR-11: Advisory fix suggestion generator (`generateIssueFixSuggestion`, `POST .../fix`) and UI section with copyable code examples and developer-review notice.
+  - FR-12 (Developer Dashboard & Analytics) remains pending.
 
 ### Git foundation verification
 From the project root, run `git rev-parse --show-toplevel` and `git symbolic-ref --short HEAD`; expect this repository path and `main`.

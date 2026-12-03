@@ -74,5 +74,11 @@ const analyzeIssue = async (projectId, issueId) => {
   return response.data;
 };
 
+const generateIssueFix = async (projectId, issueId) => {
+  const response = await axiosInstance.post(`/projects/${projectId}/issues/${issueId}/fix`);
+  return response.data;
+};
+
 export { getProjects, createProject, getProject, updateProject, deleteProject, getIngestionKey, 
-  rotateIngestionKey, getProjectIssues, getIssueDetails, updateProjectGithub, getIssueSourceCode, createDeployment, getProjectDeployments, getIssueAnalysis, analyzeIssue };
+  rotateIngestionKey, getProjectIssues, getIssueDetails, updateProjectGithub, getIssueSourceCode, 
+  createDeployment, getProjectDeployments, getIssueAnalysis, analyzeIssue, generateIssueFix };

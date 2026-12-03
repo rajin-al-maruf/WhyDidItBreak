@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { getIssueAnalysis, analyzeIssue } from '../../api/projectApi';
+import { getIssueAnalysis, analyzeIssue, generateIssueFix } from '../../api/projectApi';
 import {
   ActivityIcon,
   AlertCircleIcon,
   Loader2Icon,
   RefreshCwIcon,
+  CopyIcon,
+  CheckIcon,
 } from '../common/Icons';
 
 const CONFIDENCE_STYLES = {
@@ -18,6 +20,34 @@ const AiAnalysisCard = ({ projectId, issueId }) => {
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState('');
+  const [generatingFix, setGeneratingFix] = useState(false);
+  const [copiedFix, setCopiedFix] = useState(false);
+
+  const handleGenerateFix = async () => {
+    setGeneratingFix(true);
+    setError('');
+    try {
+      const data = await generateIssueFix(projectId, issueId);
+      setAnalysis(data.analysis);
+    } catch (err) {
+      setError(
+        err.response?.data?.message || 'Fix suggestion is currently unavailable. Please try again later.'
+      );
+    } finally {
+      setGeneratingFix(false);
+    }
+  };
+
+  const handleCopyFix = async () => {
+    if (!analysis?.suggestedCode) return;
+    try {
+      await navigator.clipboard.writeText(analysis.suggestedCode);
+      setCopiedFix(true);
+      setTimeout(() => setCopiedFix(false), 2000);
+    } catch {
+      // Clipboard fallback
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -187,6 +217,79 @@ const AiAnalysisCard = ({ projectId, issueId }) => {
               )}
             </div>
           )}
+
+          {/* Suggested Fix (FR-11) */}
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/10 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                  Suggested Fix (Advisory)
+                </h3>
+                <p className="text-[11px] text-zinc-400">
+                  Developer review required — suggestions are never applied automatically.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGenerateFix}
+                disabled={generatingFix || analyzing}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer disabled:opacity-50"
+              >
+                {generatingFix ? (
+                  <>
+                    <Loader2Icon className="h-3.5 w-3.5" />
+                    <span>Generating Fix...</span>
+                  </>
+                ) : analysis.fixExplanation ? (
+                  <>
+                    <RefreshCwIcon className="h-3.5 w-3.5" />
+                    <span>Regenerate Fix</span>
+                  </>
+                ) : (
+                  <span>Suggest Fix</span>
+                )}
+              </button>
+            </div>
+
+            {analysis.fixExplanation && (
+              <div className="space-y-3 pt-1">
+                <p className="text-xs leading-relaxed text-zinc-200 whitespace-pre-line">
+                  {analysis.fixExplanation}
+                </p>
+
+                {analysis.suggestedCode && (
+                  <div className="rounded-xl border border-white/[0.08] bg-zinc-950/80 overflow-hidden">
+                    <div className="flex items-center justify-between border-b border-white/[0.06] bg-zinc-900/60 px-3 py-2">
+                      <span className="text-[11px] font-mono text-zinc-400">
+                        Suggested Code Example
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyFix}
+                        className="flex items-center gap-1 rounded-md border border-white/[0.06] bg-zinc-800/80 px-2 py-1 text-[10px] font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+                      >
+                        {copiedFix ? (
+                          <>
+                            <CheckIcon className="h-3 w-3 text-emerald-400" />
+                            <span className="text-emerald-400">Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <CopyIcon className="h-3 w-3 text-zinc-400" />
+                            <span>Copy Code</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="p-3 overflow-x-auto font-mono text-xs text-emerald-200 leading-relaxed">
+                      <code>{analysis.suggestedCode}</code>
+                    </pre>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* Advisory Footer */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 pt-1">
