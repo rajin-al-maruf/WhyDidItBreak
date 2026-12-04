@@ -1,6 +1,6 @@
 const express = require('express');
 const { createProject, getProjects, getProject, updateProject, deleteProject, getIngestionKey, rotateIngestionKey, updateProjectGithub} = require('../controllers/project.controller');
-const { getProjectIssues, getIssueDetails , getIssueSourceCode} = require('../controllers/issue.controller');
+const { getProjectIssues, getIssueDetails , getIssueSourceCode, getProjectAnalytics, updateIssueStatus,} = require('../controllers/issue.controller');
 const { createDeployment, getProjectDeployments } = require('../controllers/deployment.controller');
 const { getIssueAnalysis, generateIssueAnalysis, generateIssueFix  } = require('../controllers/analysis.controller');
 const authMiddleware = require('../middleware/auth.middleware');
@@ -34,5 +34,9 @@ router.post('/:projectId/issues/:issueId/analyze', authMiddleware, generateIssue
 
 //fr11
 router.post('/:projectId/issues/:issueId/fix', authMiddleware, generateIssueFix);
+
+//fr12
+router.get('/:projectId/analytics', authMiddleware, getProjectAnalytics);
+router.patch('/:projectId/issues/:issueId/status', authMiddleware, updateIssueStatus);
 
 module.exports = router;

@@ -6,6 +6,7 @@ import IssueContextCard from '../components/issues/IssueContextCard';
 import { ArrowLeftIcon, AlertCircleIcon, ActivityIcon } from '../components/common/Icons';
 import SourceCodeViewer from '../components/issues/SourceCodeViewer';
 import AiAnalysisCard from '../components/issues/AiAnalysisCard';
+import {updateIssueStatus} from '../api/projectApi'
 
 const IssueDetailPage = () => {
   const { id: projectId, issueId } = useParams();
@@ -16,6 +17,15 @@ const IssueDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [recentDeployments, setRecentDeployments] = useState([]);
+
+  const handleStatusChange = async (newStatus) => {
+    try {
+      const data = await updateIssueStatus(projectId, issueId, newStatus);
+      setIssue(data.issue);
+    } catch {
+      // Keep UI stable if status update fails
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -136,7 +146,7 @@ const IssueDetailPage = () => {
             </div>
 
             <div className="lg:col-span-1">
-              <IssueContextCard issue={issue} event={latestEvent} deployments={recentDeployments} />
+              <IssueContextCard issue={issue} event={latestEvent} deployments={recentDeployments} onStatusChange={handleStatusChange}/>
             </div>
           </div>
         </div>

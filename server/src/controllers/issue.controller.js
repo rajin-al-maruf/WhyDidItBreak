@@ -169,4 +169,128 @@ const getIssueSourceCode = async (req, res) => {
   }
 };
 
-module.exports = { getProjectIssues , getIssueDetails, getIssueSourceCode,}
+// FR-12: Project Analytics & Error Trends
+const getProjectAnalytics = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+
+    if (!mongoose.isObjectIdOrHexString(projectId)) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID format.' });
+    }
+
+    const project = await Project.findOne({ _id: projectId, owner: req.user._id });
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found or unauthorized.' });
+    }
+
+    const projectObjectId = new mongoose.Types.ObjectId(projectId);
+
+    const since = new Date();
+    since.setDate(since.getDate() - 6);
+    since.setHours(0, 0, 0, 0);
+
+    const [issues, dailyRaw, envRaw] = await Promise.all([
+      Issue.find({ project: projectId }).select('status occurrenceCount'),
+      ErrorEvent.aggregate([
+        { $match: { project: projectObjectId, timestamp: { $gte: since } } },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$timestamp' } },
+            count: { $sum: 1 },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+      ErrorEvent.aggregate([
+        { $match: { project: projectObjectId } },
+        { $group: { _id: '$environment', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]),
+    ]);
+
+    const summary = {
+      totalIssues: issues.length,
+      openIssues: issues.filter((i) => i.status === 'open').length,
+      resolvedIssues: issues.filter((i) => i.status === 'resolved').length,
+      ignoredIssues: issues.filter((i) => i.status === 'ignored').length,
+      totalEvents: issues.reduce((sum, i) => sum + (i.occurrenceCount || 1), 0),
+    };
+
+    // Fill all 7 days so the chart timeline has no gaps
+    const dailyMap = new Map(dailyRaw.map((d) => [d._id, d.count]));
+    const eventsByDay = [];
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date();
+      d.setDate(d.getDate() - offset);
+      const key = d.toISOString().slice(0, 10);
+      eventsByDay.push({
+        date: key.slice(5), // MM-DD for clean chart labels
+        count: dailyMap.get(key) || 0,
+      });
+    }
+
+    const eventsByEnvironment = envRaw.map((e) => ({
+      environment: e._id || 'unknown',
+      count: e.count,
+    }));
+
+    return res.status(200).json({
+      success: true,
+      summary,
+      eventsByDay,
+      eventsByEnvironment,
+    });
+  } catch (error) {
+    console.error('Failed to get project analytics:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error while fetching analytics.',
+    });
+  }
+};
+
+// FR-12: Update Issue Status (open | resolved | ignored)
+const updateIssueStatus = async (req, res) => {
+  try {
+    const { projectId, issueId } = req.params;
+    const { status } = req.body;
+
+    if (!mongoose.isObjectIdOrHexString(projectId) || !mongoose.isObjectIdOrHexString(issueId)) {
+      return res.status(400).json({ success: false, message: 'Invalid project or issue ID format.' });
+    }
+
+    if (!['open', 'resolved', 'ignored'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Status must be open, resolved, or ignored.',
+      });
+    }
+
+    const project = await Project.findOne({ _id: projectId, owner: req.user._id });
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found or unauthorized.' });
+    }
+
+    const issue = await Issue.findOneAndUpdate(
+      { _id: issueId, project: projectId },
+      { $set: { status } },
+      { new: true }
+    );
+
+    if (!issue) {
+      return res.status(404).json({ success: false, message: 'Issue not found.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      issue,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to update issue status.',
+    });
+  }
+};
+
+module.exports = { getProjectIssues , getIssueDetails, getIssueSourceCode, getProjectAnalytics, updateIssueStatus,}

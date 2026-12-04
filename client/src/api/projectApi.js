@@ -79,6 +79,18 @@ const generateIssueFix = async (projectId, issueId) => {
   return response.data;
 };
 
+const getProjectAnalytics = async (projectId) => {
+  const response = await axiosInstance.get(`/projects/${projectId}/analytics`);
+  return response.data;
+};
+
+const updateIssueStatus = async (projectId, issueId, status) => {
+  const response = await axiosInstance.patch(`/projects/${projectId}/issues/${issueId}/status`, {
+    status,
+  });
+  return response.data;
+};
+
 export { getProjects, createProject, getProject, updateProject, deleteProject, getIngestionKey, 
   rotateIngestionKey, getProjectIssues, getIssueDetails, updateProjectGithub, getIssueSourceCode, 
-  createDeployment, getProjectDeployments, getIssueAnalysis, analyzeIssue, generateIssueFix };
+  createDeployment, getProjectDeployments, getIssueAnalysis, analyzeIssue, generateIssueFix, getProjectAnalytics, updateIssueStatus };

@@ -165,7 +165,8 @@ Adjust to course milestones and actual progress.
   - FR-09: Deployment model, optional SDK `release` tag, deployment recording/listing endpoints, Settings Releases UI, and `IssueContextCard` release/deployment display.
   - FR-10: `Analysis` model, minimized context builder (`ai.service.js` supporting Groq/Gemini), `/analysis` & `/analyze` endpoints, and `AiAnalysisCard` with confidence, evidence pills, and uncertainty/missing-evidence display.
   - FR-11: Advisory fix suggestion generator (`generateIssueFixSuggestion`, `POST .../fix`) and UI section with copyable code examples and developer-review notice.
-  - FR-12 (Developer Dashboard & Analytics) remains pending.
+  - FR-12: Project analytics aggregation (`getProjectAnalytics`), issue status updates (`updateIssueStatus`), Recharts 7-day trend chart & summary cards (`ProjectAnalytics`), and status/search filtering on `ProjectIssuesPage`.
+- Module 3 (all 12 MVP functional requirements FR-01 through FR-12) is complete!
 
 ### Git foundation verification
 From the project root, run `git rev-parse --show-toplevel` and `git symbolic-ref --short HEAD`; expect this repository path and `main`.
